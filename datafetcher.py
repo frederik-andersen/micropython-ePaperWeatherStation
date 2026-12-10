@@ -20,7 +20,7 @@ except ImportError:
 
 # Base URL for the large 200x200 weather icons. The file name is <symbol_code>.bin.
 # Change this if you host your own icons.
-ICON_BASE_URL = 'https://weather.fran.no/icons/'
+ICON_BASE_URL = 'https://weather.fran.no/weather_icons/'
 
 class DataFetcher():
     

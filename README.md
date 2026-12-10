@@ -81,7 +81,7 @@ The wallmount can be downloaded here: [**fran on MakerWorld**](https://makerworl
   -  "Sist oppdatert" -> "Last update"
    
 6. **Optional: Host your own icons**:  
-  - The code fetches the large 200x200 icons from `https://weather.fran.no/icons/<symbol_code>.bin`.
+  - The code fetches the large 200x200 icons from `https://weather.fran.no/weather_icons/<symbol_code>.bin`.
   - If you want other images than mine, put the files from `flask_api/weather_binaries` on any web server, and change `ICON_BASE_URL` at the top of `datafetcher.py`.
   - The `flask_api` folder is the old API. It now only returns an update notice to stations running old code.
 
