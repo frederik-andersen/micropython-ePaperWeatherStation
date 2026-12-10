@@ -3,7 +3,10 @@
 This project is a weather station built using MicroPython on a Raspberry Pi Pico W and a Waveshare 5.65-inch ePaper display. It fetches and displays weather data for a specified location.
 
 ## Screenshot
-The device shows the weather data for Now, +4 hours, +8 hours, and tomorrow at 12:00. The small images are loaded from flash, the big image is fetched from my personal API. The reason the big images are in the API is because there is not enough storage on the flash. Feel free to use the api as is if you dont want to host your own.
+The device shows the weather data for Now, +4 hours, +8 hours, and tomorrow at 12:00. The small images are loaded from flash, the big image is fetched as a static file from weather.fran.no. The reason the big images are on a web server is because there is not enough storage on the flash. Feel free to use my icons as is if you dont want to host your own.
+
+> **Update notice:** The old API on `frederikapi.pythonanywhere.com` is retired. If your screen shows **"UPDATE YOUR WEATHER STATION"** where tomorrow's icon should be, download the latest `datafetcher.py` from this repository and upload it to your Pico. Keep your own `user_input.py`.
+
 <p align="left">
   <img src="https://github.com/frederik-andersen/micropython-ePaperWeatherStation/blob/main/screenshots/IMG_0831.jpeg" width="600">
 </p>
@@ -77,9 +80,10 @@ The wallmount can be downloaded here: [**fran on MakerWorld**](https://makerworl
   -  "i morgen" -> "tomorrow"
   -  "Sist oppdatert" -> "Last update"
    
-6. **Optional: Run your own api**:  
-  - The code uses my API to store large images.
-  - If you want other images than mine, you should run your own API. See the flask_api folder and run it on pythonanywhere.com.
+6. **Optional: Host your own icons**:  
+  - The code fetches the large 200x200 icons from `https://weather.fran.no/icons/<symbol_code>.bin`.
+  - If you want other images than mine, put the files from `flask_api/weather_binaries` on any web server, and change `ICON_BASE_URL` at the top of `datafetcher.py`.
+  - The `flask_api` folder is the old API. It now only returns an update notice to stations running old code.
 
 7. **Upload the Code to Pico W**:
   - Use a tool like Thonny or rshell to upload the code to your Raspberry Pi Pico 2 W.
@@ -102,7 +106,7 @@ The wallmount can be downloaded here: [**fran on MakerWorld**](https://makerworl
 The Pico is normally not connected to a computer, so errors are handled automatically:
 - **No answer from the MET API**: The Pico waits 5 minutes and tries again. The screen keeps the last weather.
 - **Wi-Fi is down**: The Pico retries every 5 minutes. The onboard LED flashes while it waits.
-- **Icon API is down**: The screen is drawn without the big icon for tomorrow.
+- **Icon server is down**: The screen is drawn without the big icon for tomorrow.
 - **Any other fatal error** (for example NTP fails 5 times, or a missing icon): The screen is put to sleep, and the Pico waits 5 minutes and restarts itself with `machine.reset()`.
 - **Missing `user_input.py`**: The program stops with the message `Missing user_input.py`. This error happens at import, so there is no automatic restart.
 - Pressing Stop in Thonny stops the program without a restart.
@@ -134,4 +138,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - [**Christopher Arndt**](https://github.com/SpotlightKid/mrequests "Christopher Arndt"): For mrequests. A better requests library.
 - [**MET Weather API**](https://api.met.no/weatherapi/locationforecast/2.0/documentation "MET Weather API"): The weather api used for all data.
 - [**MET Weather API icons**](https://github.com/metno/weathericons "MET Weather API icons"): For the weather images.
-- [**Pythonanywhere**](https://www.pythonanywhere.com/ "Pythonanywhere"): For free python flask hosting.
+- [**Pythonanywhere**](https://www.pythonanywhere.com/ "Pythonanywhere"): For free python flask hosting of the old API.
