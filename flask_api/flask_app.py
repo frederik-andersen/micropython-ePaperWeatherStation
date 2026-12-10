@@ -1,8 +1,11 @@
 # Simple API for fetching binary images to pico ePaper weather station.
 # By Frederik Andersen
+#
+# This API is retired. The icons are now static files on weather.fran.no.
+# Old weather stations still call this API, so it always returns an
+# "update" notice icon. The notice is drawn where tomorrow's icon used to be.
 
-import re
-from flask import Flask, abort, redirect, request, send_from_directory
+from flask import Flask, redirect, send_from_directory
 
 app = Flask(__name__)
 
@@ -12,8 +15,5 @@ def human_interaction():
 
 @app.route('/api/')
 def get_file():
-    requested_icon = request.args.get('requested-icon', '')
-    if not re.fullmatch(r'[a-z_]+', requested_icon): # Only icon names, no paths.
-        abort(404)
-
-    return send_from_directory('weather_binaries', f'{requested_icon}.bin')
+    # Ignore the requested icon and always send the notice.
+    return send_from_directory('weather_binaries', 'update_notice.bin')
