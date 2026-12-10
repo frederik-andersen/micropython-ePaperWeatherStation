@@ -1,5 +1,5 @@
 # DataFetcher by Frederik Andersen
-# Class to handle all data from the MET Weather API and my personal API.
+# Class to handle all data from the MET Weather API and the large weather icons on weather.fran.no.
 # The MET Weather API requires a unique user agent to use their API, and your email should be included.
 # This is stated under the terms of service for the API: https://api.met.no/doc/TermsOfService
 # Released under the MIT License (MIT). See LICENSE for details.
@@ -17,6 +17,10 @@ try:
     import user_input # Your own settings: Wi-Fi, email and location. See user_input_example.py.
 except ImportError:
     raise ImportError("Missing user_input.py. Copy user_input_example.py to user_input.py and fill in your values.")
+
+# Base URL for the large 200x200 weather icons. The file name is <symbol_code>.bin.
+# Change this if you host your own icons.
+ICON_BASE_URL = 'https://weather.fran.no/icons/'
 
 class DataFetcher():
     
@@ -207,9 +211,9 @@ class DataFetcher():
             
     def _get_weather_icon(self, icon_requested):
         """
-        Fetches a weather icon from a Frederik API.
-        All the weather icons takes up to much space to save it to the flash.
-        The solution was to put it on a flask api using pythonanywhere.com.
+        Fetches a weather icon as a static file from ICON_BASE_URL.
+        All the weather icons take up too much space to save them to the flash,
+        so they are hosted on a web server.
 
         Parameters:
         icon_requested (str): The name of the requested weather icon (without extension).
@@ -218,15 +222,15 @@ class DataFetcher():
         bytes: The binary data of the weather icon.
 
         Raises:
-        Exception: If there is an error connecting to the Frederik API.
+        Exception: If there is an error connecting to the icon server.
         """
         self._is_wifi_enabled() # Ensure that wifi is connected.
         gc.collect()
         icon_recieved = requests.get(
-                f'https://frederikapi.pythonanywhere.com/api/?requested-icon={icon_requested}', headers=self.USER_AGENT_HEADER)
+                f'{ICON_BASE_URL}{icon_requested}.bin', headers=self.USER_AGENT_HEADER)
         
-        if icon_recieved.status_code != 200:  # 200 = successful connection to frederikapi, anything else is an error.
-                exception_string = f"Frederik API connection error: {icon_recieved.status_code}, Requested icon: {icon_requested}"
+        if icon_recieved.status_code != 200:  # 200 = icon found, anything else is an error.
+                exception_string = f"Icon server error: {icon_recieved.status_code}, Requested icon: {icon_requested}"
                 ErrorHandler(exception_string)
                 icon_recieved.close()
                 raise Exception(exception_string)
